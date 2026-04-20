@@ -259,3 +259,63 @@ Each section below has a **When to include** rule and an **Output template**. Te
 - <Non-default rule 1>
 - <Non-default rule 2>
 ```
+
+## Output format rules
+
+Apply these to every generated `CLAUDE.md`:
+
+- **Imperative voice.** "Use X", "Never Y" — not "We use X".
+- **Tables for comparable data, bullets for lists, prose only when needed.**
+- **No emojis.** Ever. Strip them even if present in user input.
+- **Critical rules use `**IMPORTANT**` or `**YOU MUST**` prefixes.**
+- **Commands always in `bash` code fences** with `# inline comments`.
+- **Directory trees always in code fences** with `# inline comments`.
+- **`@`-imports over inlining** for anything over ~10 lines that isn't a core convention. Emit as `@path/to/doc.md` with a `**Read when:**` trigger.
+- **Length ladder:** soft target ≤200 lines; warn and offer to trim at >250; hard stop at >300 with required trim.
+- **Skip empty sections** rather than emitting placeholders.
+
+### Length ladder enforcement
+
+After assembling the draft, count lines.
+
+| Lines | Action |
+|---|---|
+| ≤200 | Proceed to draft preview. |
+| 201-250 | Proceed but note the length in the output contract's **Review suggestions**. |
+| 251-300 | Before preview, offer three options: (1) auto-trim low-signal lines, (2) move section X to `@docs/<x>.md`, (3) write as-is. |
+| >300 | Refuse to write as-is. Require (1) or (2). |
+
+## Output contract
+
+### Create mode success
+
+Respond exactly in this shape:
+
+```
+Written to ./CLAUDE.md (<N> lines)
+
+Sections: <comma-separated list>
+Skipped: <section> — <one-line reason>   # one line per skipped section; omit line if none
+Review suggestions: <any defaults or length notes>   # omit line if none
+```
+
+If CWD wasn't a git repo, append:
+
+```
+Heads up: this directory isn't a git repo; CLAUDE.md won't be versioned until you run `git init`.
+```
+
+### Analyze mode success (changes applied)
+
+```
+Updated ./CLAUDE.md (was <N1> lines, now <N2> lines)
+Backup: ./CLAUDE.md.bak
+
+Changes applied:
+- <bullet per change>
+
+Remaining suggestions (not applied):
+- <bullet>
+```
+
+Never claim completion without this byte-level summary. Never make silent modifications.
