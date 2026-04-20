@@ -319,3 +319,66 @@ Remaining suggestions (not applied):
 ```
 
 Never claim completion without this byte-level summary. Never make silent modifications.
+
+## Analyze mode
+
+Activates only on explicit phrasing: *"please analyze this CLAUDE.md"*, *"review my CLAUDE.md"*, *"improve my CLAUDE.md"*, or clear paraphrase.
+
+### Step A1 — Locate
+
+Read `./CLAUDE.md` at CWD.
+
+- Missing → respond: *"No `CLAUDE.md` found at `<path>`. Want me to create one instead?"*. Stop.
+- <5 non-empty lines → respond: *"`CLAUDE.md` is effectively empty (`<N>` lines). Want me to switch to create mode?"*. Stop.
+
+### Step A2 — Audit pass (5 checks)
+
+Walk the file and collect findings across five dimensions:
+
+1. **Signal.** For each content line, apply the removal test. Any line that fails → flag as low-signal with line number and excerpt.
+2. **Exclusion.** Flag any of: linter-enforced rules, standard-language conventions (e.g. "use type hints"), file-by-file descriptions, detailed API surface docs, frequently-changing data (version numbers, dates, ticket IDs).
+3. **Structure.** List missing always-included sections (Project Overview, Commands, Execution Style, Git Workflow, Conventions).
+4. **Length.** Count lines. Soft-flag at >200, hard-flag at >300 with specific trim suggestions (which sections are longest).
+5. **Format.** Commands NOT in `bash` fences? Directory tree NOT in code fence? Critical rules missing `**IMPORTANT**`/`**YOU MUST**` prefixes where clearly needed? Long SOPs inlined that should be `@`-imported?
+
+### Step A3 — Report
+
+Respond with this exact shape (omit sections that have no findings):
+
+```
+## Audit of CLAUDE.md (<N> lines)
+
+### Missing
+- <section> — <one-line why it should be added>
+
+### Low signal (suggest remove/trim)
+- L<n>-<m>: <excerpt> — <reason>
+
+### Exclusions (should not be here)
+- L<n>: <excerpt> — <rule violated>
+
+### Format issues
+- L<n>: <issue + fix>
+
+### Overall
+<one paragraph> — <top 3 actions>
+```
+
+### Step A4 — Apply
+
+After the report, ask:
+
+> Apply these changes? (yes / pick / cancel)
+
+- `yes` → apply all findings.
+- `pick` → list findings numbered; user selects IDs; apply only selected.
+- `cancel` → stop. No file changes.
+
+### Step A5 — Backup + write
+
+Before writing:
+```bash
+mv ./CLAUDE.md ./CLAUDE.md.bak
+```
+
+Then write the updated file to `./CLAUDE.md` and emit the **Analyze mode output contract** (see Output contract above).
