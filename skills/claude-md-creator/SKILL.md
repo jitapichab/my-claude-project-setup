@@ -24,3 +24,60 @@ Corollaries:
 2. Otherwise → **Create mode** (default).
 
 Ambiguous invocations route to create mode.
+
+## Create mode
+
+### Step C1 — Pre-flight
+
+Run `ls CLAUDE.md` in CWD.
+
+- If it exists → stop immediately. Respond:
+  > `CLAUDE.md` already exists at `<abs path>`. Delete or rename it first, or ask me to "please analyze this CLAUDE.md" instead.
+- If CWD is not a git repo, continue but remember to add the warning in the closing summary (see Step C7).
+
+### Step C2 — Input gate
+
+If the user provided no context (no PRD / description / notes), ask exactly once:
+
+> Paste a PRD, project description, or any notes about the project you want `CLAUDE.md` for. I'll extract what I can and only ask about genuine gaps.
+
+Wait for a response. Do not proceed without context.
+
+### Step C3 — Extraction
+
+Read the user's context. Fill this internal checklist from what's stated or clearly implied. Leave blank anything that's genuinely absent — **do not guess**.
+
+- Project name + one-line purpose
+- Tech stack (languages, frameworks, key tools)
+- Commands (dev, test, build, lint)
+- Directory layout
+- Git workflow (branch model, commit style, PR process, target branch)
+- Code conventions — **non-default patterns only**
+- Execution-style preferences (parallelization, roles, etc.)
+- Architecture decisions, gotchas, non-obvious domain rules
+- External APIs, webhooks, error-handling conventions
+- References to long SOPs / docs
+
+### Step C4 — Section selection
+
+Pick which sections the output will contain. Use the Section Catalog (below). Rule of thumb: always emit the 5 always-included sections; include a conditional section only if its inclusion criterion is met.
+
+### Step C5 — Gap-filling Q&A
+
+Ask one question per message about the gaps that matter for the selected sections. Prefer multiple choice; use open-ended when needed. **Git workflow is always asked if absent from input.**
+
+If the user skips a non-mandatory gap → skip that section, don't emit a placeholder. If the user skips git workflow → ask once more; if still skipped, emit the minimal default documented in the Section Catalog with an `**IMPORTANT**` comment asking them to review.
+
+### Step C6 — Draft preview
+
+Assemble the full draft in chat using the output templates from the Section Catalog and the rules in **Output format**. Ask:
+
+> Write this to `./CLAUDE.md`? (yes / edit / cancel)
+
+- `yes` → proceed to Step C7.
+- `edit` → ask which section; revise; re-preview.
+- `cancel` → stop. No file written.
+
+### Step C7 — Write + confirm
+
+Write the draft to `./CLAUDE.md`. Emit the create-mode output contract (see **Output contract**).
