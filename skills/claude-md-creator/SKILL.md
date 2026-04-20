@@ -66,6 +66,8 @@ Pick which sections the output will contain. Use the Section Catalog (below). Ru
 
 Ask one question per message about the gaps that matter for the selected sections. Prefer multiple choice; use open-ended when needed. **Git workflow is always asked if absent from input.**
 
+**Cap at ≤3 questions total.** If more than 3 gaps remain after extraction, prioritize: (1) git workflow (if absent), (2) the gap most likely to affect the file's usefulness, (3) one more if critical. Batch remaining minor gaps into a single multi-part question rather than asking separately. If a gap is truly optional (e.g., session roles, architecture decisions), skip the question and omit that section rather than asking.
+
 If the user skips a non-mandatory gap → skip that section, don't emit a placeholder. If the user skips git workflow → ask once more; if still skipped, emit the minimal default documented in the Section Catalog with an `**IMPORTANT**` comment asking them to review.
 
 ### Step C6 — Draft preview
@@ -357,12 +359,17 @@ Respond with this exact shape (omit sections that have no findings):
 ### Exclusions (should not be here)
 - L<n>: <excerpt> — <rule violated>
 
+### Length
+- <N> lines — <soft-flag: over 200 / hard-flag: over 300 + which sections are longest>
+
 ### Format issues
 - L<n>: <issue + fix>
 
 ### Overall
 <one paragraph> — <top 3 actions>
 ```
+
+Number every finding sequentially across all sections (F1, F2, F3 ...) so the `pick` branch in Step A4 can reference them by ID. Example: prefix each bullet with `F<n>:` — e.g. `- F1: L5-6: "We write clean code..." — low-signal platitudes`.
 
 ### Step A4 — Apply
 
@@ -371,7 +378,7 @@ After the report, ask:
 > Apply these changes? (yes / pick / cancel)
 
 - `yes` → apply all findings.
-- `pick` → list findings numbered; user selects IDs; apply only selected.
+- `pick` → ask the user which finding IDs to apply (e.g. "F1, F3, F5"). Apply only those. IDs are the `F<n>` numbers assigned in Step A3.
 - `cancel` → stop. No file changes.
 
 ### Step A5 — Backup + write
