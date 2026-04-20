@@ -382,3 +382,55 @@ mv ./CLAUDE.md ./CLAUDE.md.bak
 ```
 
 Then write the updated file to `./CLAUDE.md` and emit the **Analyze mode output contract** (see Output contract above).
+
+## Edge cases
+
+| Case | Handling |
+|---|---|
+| Thin input (extraction yields too little) | Respond with a checklist of required info (purpose, tech stack, git workflow). Wait. Don't guess. |
+| Contradictory input (e.g., `main` and `master` both named as default) | Flag the contradiction, ask the user to resolve it, do not silently pick one. |
+| User skips a non-mandatory gap question | Skip that section. No placeholder. |
+| User skips git workflow | Ask once more. If still skipped, emit the minimal default from the catalog with `**IMPORTANT**: review and edit`. |
+| Draft over length (>250 lines) | Offer three options before writing: auto-trim, `@`-import split, write as-is. |
+| CWD not a git repo | Write anyway, add the "heads up" line in the output contract. |
+| Analyze on empty/tiny file (<5 lines) | Don't audit. Offer create mode instead. |
+| Analyze on file >300 lines | Include a hard-flag in the report with specific trim suggestions. |
+
+## Validation
+
+Run these three scenarios manually after any edit to this skill. No automated runner.
+
+### Scenario 1 — Happy path (create mode)
+
+**Input:** Paste the contents of `./skills/claude-md-creator/fixtures/thin-prd.md` as user context after invoking "create a CLAUDE.md from this".
+
+**Expect:**
+- Skill asks ≤3 gap questions (git workflow is always one).
+- Draft contains all 5 always-included sections.
+- Draft is ≤200 lines.
+- No emojis in draft.
+- No lines that duplicate linter behavior or state obvious language defaults.
+- Any long SOP mentioned in input is `@`-imported, not inlined.
+
+### Scenario 2 — Overwrite protection (create mode)
+
+**Setup:** In a scratch dir, `echo "placeholder" > CLAUDE.md`.
+
+**Input:** Invoke "create a CLAUDE.md from this" with any context.
+
+**Expect:**
+- Skill refuses immediately with the pre-flight message.
+- Mentions the analyze-mode alternative.
+- Does NOT modify `CLAUDE.md`.
+
+### Scenario 3 — Analyze bloated file
+
+**Input:** In a scratch dir, copy `./skills/claude-md-creator/fixtures/bloated-claude.md` to `./CLAUDE.md`. Invoke "please analyze this CLAUDE.md".
+
+**Expect:**
+- Report includes a **Length** finding (>300 lines, hard-flag).
+- Report includes an **Exclusions** finding for the inlined API docs.
+- Report suggests `@`-import split for the bloated API section.
+- Report flags at least one low-signal line.
+- Prompts `yes / pick / cancel` before modifying.
+- If `yes` given: emits backup line `Backup: ./CLAUDE.md.bak` and the new file is <300 lines.
