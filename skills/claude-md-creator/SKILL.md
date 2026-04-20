@@ -29,7 +29,7 @@ Ambiguous invocations route to create mode.
 
 ### Step C1 — Pre-flight
 
-Run `ls CLAUDE.md` in CWD.
+Run `test -f CLAUDE.md` in CWD (exit 0 = exists, non-zero = missing). If it exists, capture the absolute path via `realpath CLAUDE.md` (or `pwd`/CLAUDE.md on systems without realpath) for use in the error response.
 
 - If it exists → stop immediately. Respond:
   > `CLAUDE.md` already exists at `<abs path>`. Delete or rename it first, or ask me to "please analyze this CLAUDE.md" instead.
@@ -75,7 +75,7 @@ Assemble the full draft in chat using the output templates from the Section Cata
 > Write this to `./CLAUDE.md`? (yes / edit / cancel)
 
 - `yes` → proceed to Step C7.
-- `edit` → ask which section; revise; re-preview.
+- `edit` → ask which section; revise; re-preview; then re-ask the same `yes / edit / cancel` question. Loop until `yes` or `cancel`.
 - `cancel` → stop. No file written.
 
 ### Step C7 — Write + confirm
