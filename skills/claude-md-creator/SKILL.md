@@ -165,3 +165,97 @@ Each section below has a **When to include** rule and an **Output template**. Te
 - <Non-default pattern 2>
 - <...>
 ```
+
+### Conditional sections
+
+#### Project Structure
+
+**When to include:** Project has ≥3 meaningful top-level directories (ignoring `.git`, `node_modules`, `.venv`, etc.).
+
+**Output template:**
+````markdown
+## Project Structure
+
+```
+<dir-1>/           # <one-line responsibility>
+<dir-2>/           # <one-line responsibility>
+<dir-3>/           # <one-line responsibility>
+```
+````
+
+#### Tech Stack table
+
+**When to include:** Stack has ≥4 components worth expanding beyond what already fit in the Project Overview one-liner.
+
+**Output template:**
+```markdown
+## Tech Stack
+
+| Component | Tool | Purpose |
+|-----------|------|---------|
+| <component> | <tool> | <purpose> |
+```
+
+#### Architecture Decisions
+
+**When to include:** User mentions non-obvious patterns, trade-offs, or constraints.
+
+**Output template:**
+```markdown
+## Architecture Decisions
+
+- **<decision name>**: <one-to-two sentence rationale + consequence>
+```
+
+#### Reference Documents
+
+**When to include:** User mentions external SOPs or long docs (`DESIGN.md`, `SETUP.md`, detailed API notes, etc.).
+
+**Output template:**
+```markdown
+## Reference Documents
+
+### <Doc title> — `@<path/to/doc.md>`
+
+**Read when:** <trigger condition, e.g. "implementing a new payment provider">
+
+<two-to-three line summary>
+```
+
+#### API Integrations
+
+**When to include:** ≥1 external API mentioned in input. **Document conventions around usage, not the API surface.**
+
+**Output template:**
+```markdown
+## API Integrations
+
+- **<API name>**: <auth pattern>, base URL in `<ENV_VAR>`
+  - SDK: `<package>` — <prefer SDK over raw fetch?>
+  - Webhooks: POST to `<endpoint>`, verify `<header>`
+  - Retries: <policy, e.g. "exponential backoff on 429/503">
+```
+
+#### Session Roles
+
+**When to include:** User mentions a multi-role workflow (worker/supervisor, reviewer/implementer, etc.).
+
+**Output template:**
+```markdown
+## Session Roles
+
+- **<Role 1>**: <one-line responsibility>
+- **<Role 2>**: <one-line responsibility>
+```
+
+#### Testing
+
+**When to include:** User specifies a **non-default** testing approach. "We use pytest" alone does not qualify. Qualifying: TDD required, mocks discouraged, integration-over-unit preference, specific coverage target, etc.
+
+**Output template:**
+```markdown
+## Testing
+
+- <Non-default rule 1>
+- <Non-default rule 2>
+```
