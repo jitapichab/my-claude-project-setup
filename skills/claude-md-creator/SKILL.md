@@ -81,3 +81,87 @@ Assemble the full draft in chat using the output templates from the Section Cata
 ### Step C7 — Write + confirm
 
 Write the draft to `./CLAUDE.md`. Emit the create-mode output contract (see **Output contract**).
+
+## Section catalog
+
+Each section below has a **When to include** rule and an **Output template**. Templates show exactly what to emit. Replace `<angle brackets>` with extracted/asked values.
+
+### Always-included sections
+
+#### Project Overview
+
+**When to include:** Always.
+
+**Output template:**
+```markdown
+# <Project Name>
+
+<One-to-two sentence purpose + tech stack in the same breath where possible. Example: "Payment gateway connector with zero-downtime credential rotation — Python FastAPI on minikube with Istio Ambient.">
+```
+
+#### Commands
+
+**When to include:** Always. Essentials only: dev, test, build, lint. Skip a command if the project truly has none of that type.
+
+**Output template:**
+````markdown
+## Commands
+
+```bash
+<dev command>      # <one-line what it does>
+<test command>     # <one-line what it does>
+<build command>    # <one-line what it does>
+<lint command>     # <one-line what it does>
+```
+````
+
+#### Execution Style
+
+**When to include:** Always.
+
+**Output template (defaults shown — extend from user preferences):**
+```markdown
+## Execution Style
+
+- Parallelize aggressively — spawn subagents/teammates for any independent work. Run agents in background when no dependency blocks other work.
+- Prefer concurrent tool calls — batch independent reads/searches in one message.
+- <user-extension bullet if any>
+```
+
+#### Git Workflow
+
+**When to include:** Always.
+
+**Output template:**
+```markdown
+## Git Workflow
+
+- Target branch: `<main|master>`
+- Branch naming: `<convention, e.g. feat/JIRA-123-desc>`
+- Commit style: `<conventional|freeform>` — `<types if conventional>`
+- PR process: `<how PRs are opened, reviewed, merged>`
+```
+
+**Minimal default (emit only if user skipped twice — precede with `**IMPORTANT**: review and edit this section`):**
+```markdown
+## Git Workflow
+
+**IMPORTANT**: review and edit this section — emitted as default because git workflow wasn't provided.
+
+- Target branch: `main`
+- Commit style: Conventional Commits (`feat`, `fix`, `docs`, `chore`, `refactor`, `test`)
+- PR process: open PR to `main`, squash-merge after review.
+```
+
+#### Conventions
+
+**When to include:** Always — but **only emit non-default patterns**. If the user's input has nothing non-default, emit a single bullet: `- No project-specific conventions beyond language defaults.`
+
+**Output template:**
+```markdown
+## Conventions
+
+- <Non-default pattern 1 — imperative voice, e.g. "Use Zustand, never Redux.">
+- <Non-default pattern 2>
+- <...>
+```
